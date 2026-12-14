@@ -14,7 +14,10 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+figure { margin: 0; }
+:focus-visible { outline: 2px solid var(--neon); outline-offset: 4px; }
+.slide:focus-visible { outline-offset: 6px; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
@@ -223,6 +226,16 @@ section { position: relative; }
 .btn:hover i { transform: translateX(6px); }
 .btn--primary { background: var(--neon); color: #000; border-color: var(--neon); box-shadow: 0 0 40px var(--neon-dim); }
 .btn--primary:hover { background: var(--ink); border-color: var(--ink); }
+
+.mailpanel { margin-top: 24px; display: inline-grid; gap: 10px; padding: 20px 24px; border: 1px solid var(--neon); background: var(--bg-2); box-shadow: 0 0 40px var(--neon-dim); max-width: 100%; }
+.mailpanel[hidden] { display: none; }
+.mailpanel__label { font: 500 12px var(--display); letter-spacing: .25em; text-transform: uppercase; color: var(--mute); }
+.mailpanel__addr { font: 700 clamp(16px, 2.4vw, 26px) var(--display); color: var(--neon); word-break: break-all; user-select: all; }
+.mailpanel__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.chip-btn { padding: 8px 16px; border: 1px solid var(--line); border-radius: 100px; font-size: 14px; transition: border-color .3s, color .3s; }
+.chip-btn:hover { border-color: var(--neon); color: var(--neon); }
+.toast { position: fixed; left: 50%; bottom: 28px; z-index: 96; transform: translate(-50%, calc(100% + 60px)); visibility: hidden; padding: 14px 22px; background: var(--neon); color: #000; font-weight: 700; border-radius: 100px; transition: transform .5s var(--ease), visibility 0s .5s; pointer-events: none; max-width: calc(100vw - 32px); }
+.toast.is-on { transform: translate(-50%, 0); visibility: visible; transition: transform .5s var(--ease), visibility 0s; }
 
 /* Footer */
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding: 28px var(--pad); border-top: 1px solid var(--line); font-size: 14px; color: var(--mute); }

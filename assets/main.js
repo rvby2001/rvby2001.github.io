@@ -10,7 +10,22 @@
   /* ---------- Render content ---------- */
   $('#year').textContent = new Date().getFullYear();
   $('#intro').textContent = D.intro;
-  $('#mailBtn').href = 'mailto:' + D.email;
+  // Contact: mailto alone does nothing on PCs without a mail app, so show the address with copy / Gmail fallbacks.
+  const mailto = 'mailto:' + D.email;
+  $('#mailAddr').textContent = D.email; $('#mailAddr').href = mailto; $('#mailApp').href = mailto;
+  $('#mailGmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(D.email);
+  const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('is-on'), 2600); };
+  const copyEmail = async () => {
+    try { await navigator.clipboard.writeText(D.email); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('#mailAddr')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); }
+    toast('Email copied: ' + D.email);
+  };
+  $('#mailBtn').addEventListener('click', () => {
+    const p = $('#mailPanel'), opening = p.hidden;
+    p.hidden = !opening; $('#mailBtn').setAttribute('aria-expanded', String(opening));
+    if (opening) { copyEmail(); gsap.fromTo(p, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'expo.out' }); }
+  });
+  $('#mailCopy').addEventListener('click', copyEmail);
   $('#linkedinBtn').href = D.linkedin;
   $('#marquee').innerHTML = [...D.skills, ...D.skills].map(s => `<span>${esc(s)}</span>`).join('');
   $('#experience').innerHTML = D.experience.map(e =>
@@ -28,7 +43,7 @@
   $('#chapters').innerHTML = D.chapters.map((c, i) => {
     const slides = c.slides.map(([n, cap], j) => {
       const idx = all.push({ n, cap, chapter: c.title }) - 1;
-      return `<figure class="slide" data-idx="${idx}" data-cursor="View">
+      return `<figure class="slide" data-idx="${idx}" data-cursor="View" tabindex="0" role="button" aria-label="Open ${esc(c.title + ' — ' + cap)}">
         <div class="slide__frame"><img src="assets/slides/sm/${pad(n)}.jpg"
           srcset="assets/slides/sm/${pad(n)}.jpg 800w, assets/slides/lg/${pad(n)}.jpg 1920w"
           sizes="(max-width: 900px) 92vw, 52vw" alt="${esc(c.title + ' — ' + cap)}" loading="lazy" decoding="async"></div>
@@ -141,7 +156,7 @@
     // Marquee: endless + scroll-velocity boost
     const track = $('#marquee');
     const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
-    ScrollTrigger.create({ onUpdate: self => { const v = gsap.utils.clamp(-6, 6, self.getVelocity() / 300); gsap.to(loop, { timeScale: v >= 0 ? 1 + v : -1 + v, duration: .3, overwrite: true }); gsap.to(loop, { timeScale: v >= 0 ? 1 : -1, duration: 1.2, delay: .3 }); } });
+    ScrollTrigger.create({ onUpdate: self => { const v = gsap.utils.clamp(-6, 6, self.getVelocity() / 300); gsap.to(loop, { timeScale: 1 + Math.abs(v), duration: .3, overwrite: true }); gsap.to(loop, { timeScale: 1, duration: 1.2, delay: .3 }); } });
 
     // About
     gsap.to('.about__photo img', { scale: 1, ease: 'none', scrollTrigger: { trigger: '.about__photo', start: 'top bottom', end: 'bottom top', scrub: true } });
@@ -221,9 +236,18 @@
     lbCap.innerHTML = `<b>${esc(s.chapter.toUpperCase())}</b>${esc(s.cap)}`;
     gsap.fromTo(lbImg, { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: .5, ease: 'expo.out' });
   };
-  const open = i => { lb.hidden = false; lenis && lenis.stop(); show(i); gsap.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .3 }); $('.lightbox__close').focus(); };
-  const close = () => gsap.to(lb, { opacity: 0, duration: .25, onComplete: () => { lb.hidden = true; lenis && lenis.start(); } });
+  let opener = null;
+  const open = i => { opener = document.activeElement; lb.hidden = false; lenis && lenis.stop(); show(i); gsap.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .3 }); $('.lightbox__close').focus(); };
+  const close = () => gsap.to(lb, { opacity: 0, duration: .25, onComplete: () => { lb.hidden = true; lenis && lenis.start(); opener && opener.focus && opener.focus({ preventScroll: true }); } });
   $('#chapters').addEventListener('click', e => { const s = e.target.closest('.slide'); if (s) open(+s.dataset.idx); });
+  $('#chapters').addEventListener('keydown', e => { const s = e.target.closest('.slide'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(+s.dataset.idx); } });
+  // keep Tab inside the lightbox while it is open
+  lb.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = $$('button', lb), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   $('.lightbox__close').addEventListener('click', close);
   $('.lightbox__prev').addEventListener('click', () => show(cur - 1));
   $('.lightbox__next').addEventListener('click', () => show(cur + 1));

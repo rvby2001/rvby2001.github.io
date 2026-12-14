@@ -7,7 +7,13 @@
   <meta name="description" content="Portfolio of Ruby Nguyen, graphic designer for gaming, Web3 and event branding.">
   <meta property="og:title" content="Ruby Nguyen · Graphic Designer">
   <meta property="og:description" content="Gaming, Web3 & event branding portfolio.">
-  <meta property="og:image" content="assets/slides/lg/01.jpg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rvby2001.github.io/">
+  <meta property="og:image" content="https://rvby2001.github.io/assets/slides/lg/01.jpg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://rvby2001.github.io/">
   <meta name="theme-color" content="#0a0c0a">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -113,9 +119,19 @@
         <span class="line"><span class="word" data-split>LOUD<span class="accent">.</span></span></span>
       </h2>
       <div class="contact__actions">
-        <a class="btn btn--primary" id="mailBtn" data-magnetic data-cursor="Email">Say hello <i>&rarr;</i></a>
+        <button type="button" class="btn btn--primary" id="mailBtn" aria-expanded="false" aria-controls="mailPanel" data-magnetic data-cursor="Email">Say hello <i>&rarr;</i></button>
         <a class="btn" id="linkedinBtn" target="_blank" rel="noopener" data-magnetic data-cursor="Open">LinkedIn <i>&nearr;</i></a>
       </div>
+      <div class="mailpanel" id="mailPanel" hidden>
+        <span class="mailpanel__label">Email me at</span>
+        <a class="mailpanel__addr" id="mailAddr"></a>
+        <div class="mailpanel__actions">
+          <button type="button" class="chip-btn" id="mailCopy">Copy</button>
+          <a class="chip-btn" id="mailGmail" target="_blank" rel="noopener">Open in Gmail &nearr;</a>
+          <a class="chip-btn" id="mailApp">Mail app</a>
+        </div>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </section>
   </main>
 
